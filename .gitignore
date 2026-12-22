@@ -1,0 +1,14 @@
+# Maven
+target/
+
+# Java compiled files
+*.class
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# Environment and secrets
+.env
+config.properties
