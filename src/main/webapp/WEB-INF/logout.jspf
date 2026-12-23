@@ -1,0 +1,9 @@
+<form method="post" action="${pageContext.request.contextPath}/logout">
+    <input type="hidden" name="logoutToken" value="${sessionScope.logoutToken}">
+    <button type="submit">Log out</button>
+</form>
+<script>
+    window.addEventListener("pageshow", event => {
+        if (event.persisted) window.location.reload();
+    });
+</script>

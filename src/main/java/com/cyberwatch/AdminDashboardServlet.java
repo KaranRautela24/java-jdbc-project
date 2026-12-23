@@ -42,7 +42,25 @@ public class AdminDashboardServlet extends HttpServlet {
             return;
         }
 
+        AdminDAO.SecurityLog log;
+        int page;
         try {
+            String type = request.getParameter("log");
+            String number = request.getParameter("page");
+            log = type == null ? AdminDAO.SecurityLog.LOGIN : AdminDAO.SecurityLog.valueOf(type);
+            page = number == null ? 1 : Integer.parseInt(number);
+            if (page < 1) {
+                throw new IllegalArgumentException();
+            }
+        } catch (IllegalArgumentException invalid) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid log or page.");
+            return;
+        }
+
+        response.setHeader("Cache-Control", "no-store");
+        try {
+            request.setAttribute("accounts", AccountManager.list((int) session.getAttribute("userId")));
+            request.setAttribute("logPage", adminDAO.getSecurityLogs(log, page));
             Map<String, Integer> stats =
                     adminDAO.getDashboardStats();
 
@@ -65,5 +83,35 @@ public class AdminDashboardServlet extends HttpServlet {
             throw new ServletException(
                     "Unable to load admin dashboard.", e);
         }
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+        request.setCharacterEncoding("UTF-8");
+        HttpSession session = request.getSession(false);
+        if (session == null || !"ADMIN".equals(session.getAttribute("role"))
+                || !(session.getAttribute("userId") instanceof Integer admin)
+                || !(session.getAttribute("logoutToken") instanceof String token)
+                || !token.equals(request.getParameter("token"))) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+        String result;
+        try {
+            String action = request.getParameter("action");
+            AccountManager.change(admin, Integer.parseInt(request.getParameter("target")),
+                    action, request.getParameter("value"), request.getParameter("unit"));
+            result = "delete".equals(action) ? "deleted" : "blocked";
+        } catch (SecurityException e) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        } catch (IllegalArgumentException e) {
+            result = "invalid";
+        } catch (java.sql.SQLException e) {
+            log("Account change failed", e);
+            result = "failed";
+        }
+        response.sendRedirect(request.getContextPath() + "/dashboard?result=" + result + "#accounts");
     }
 }

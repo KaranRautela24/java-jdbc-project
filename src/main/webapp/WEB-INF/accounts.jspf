@@ -1,0 +1,52 @@
+<section id="accounts">
+    <h2>Accounts</h2>
+    <p class="subtitle">A new duration replaces the previous manual block. Automatic blocks remain in effect.</p>
+    <% String result = request.getParameter("result");
+       if (result != null) { %>
+        <p role="status"><%= java.util.Map.of(
+            "blocked", "Account blocked.",
+            "deleted", "Account permanently deleted.",
+            "invalid", "Check the username or duration and try again."
+        ).getOrDefault(result, "Could not save the change. Check the duration and refresh the page.") %></p>
+    <% } %>
+    <div class="card records" tabindex="0">
+        <table aria-label="Registered accounts">
+            <thead><tr><th>ID</th><th>Username</th><th>Full name</th><th>Email</th>
+                <th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+            <% for (Object item : (java.util.List<?>) request.getAttribute("accounts")) {
+                com.cyberwatch.AccountManager.Account account = (com.cyberwatch.AccountManager.Account) item;
+            %>
+                <tr>
+                    <td><%= account.id() %></td>
+                    <td><%= escapeHtml(account.username()) %></td>
+                    <td><%= escapeHtml(account.name()) %></td>
+                    <td><%= escapeHtml(account.email()) %></td>
+                    <td><%= escapeHtml(account.role()) %></td>
+                    <td><%= escapeHtml(account.status()) %><% if (account.until() != null) { %><br>Until <%= escapeHtml(account.until()) %><% } %></td>
+                    <td><% if (account.id() == (int) session.getAttribute("userId")) { %>Your account<% } else { %>
+                        <form method="post" action="${pageContext.request.contextPath}/dashboard">
+                            <input type="hidden" name="token" value="${sessionScope.logoutToken}">
+                            <input type="hidden" name="target" value="<%= account.id() %>">
+                            <input type="number" name="value" aria-label="Duration" min="1" value="15" required>
+                            <select name="unit" aria-label="Unit"><option>minutes</option><option>hours</option><option>days</option></select>
+                            <button name="action" value="block">Block</button>
+                        </form>
+                        <details>
+                            <summary>Delete account</summary>
+                            <form method="post" action="${pageContext.request.contextPath}/dashboard">
+                                <input type="hidden" name="token" value="${sessionScope.logoutToken}">
+                                <input type="hidden" name="target" value="<%= account.id() %>">
+                                <p>This permanently removes the account and blocks.<br>Login and incident history stays on file.</p>
+                                <label>Type <strong><%= escapeHtml(account.username()) %></strong> to confirm<br>
+                                    <input name="value" autocomplete="off" required></label>
+                                <button name="action" value="delete">Delete permanently</button>
+                            </form>
+                        </details>
+                    <% } %></td>
+                </tr>
+            <% } %>
+            </tbody>
+        </table>
+    </div>
+</section>

@@ -15,7 +15,6 @@ public class UserDAO {
                 + "FROM blocked_accounts b "
                 + "JOIN users u ON b.user_id = u.user_id "
                 + "WHERE u.username = ? "
-                + "AND b.is_manual = FALSE "
                 + "AND b.expires_at > NOW()";
 
         try (Connection connection = DBConnection.getConnection();
@@ -129,6 +128,9 @@ public class UserDAO {
                     insert.executeUpdate();
                 }
 
+                try (var revoke = Ops.bind(connection, "UPDATE device_sessions SET revoked=1 WHERE user_id=?", userId)) {
+                    revoke.executeUpdate();
+                }
                 connection.commit();
 
                 System.out.println(
@@ -143,24 +145,17 @@ public class UserDAO {
         }
     }
 
-    // Automatically unblock expired accounts
-    public void unblockExpiredAccount(String username)
-            throws SQLException {
-
-        String query =
-                "UPDATE users u "
-                + "JOIN blocked_accounts b ON u.user_id = b.user_id "
-                + "SET u.account_status = 'ACTIVE' "
-                + "WHERE u.username = ? "
-                + "AND u.account_status = 'BLOCKED' "
-                + "AND b.is_manual = FALSE "
-                + "AND b.expires_at <= NOW()";
-
+    // Historical blocks must never clear a newer or indefinite block.
+    public void unblockExpiredAccount(String username) throws SQLException {
+        String query = """
+                UPDATE users u SET account_status = 'ACTIVE'
+                WHERE u.account_status = 'BLOCKED'
+                  AND (SELECT MAX(b.expires_at IS NULL OR b.expires_at > NOW())
+                       FROM blocked_accounts b WHERE b.user_id = u.user_id) = 0
+                """ + (username == null ? "" : " AND u.username = ?");
         try (Connection connection = DBConnection.getConnection();
-             PreparedStatement statement =
-                     connection.prepareStatement(query)) {
-
-            statement.setString(1, username);
+             PreparedStatement statement = connection.prepareStatement(query)) {
+            if (username != null) statement.setString(1, username);
             statement.executeUpdate();
         }
     }

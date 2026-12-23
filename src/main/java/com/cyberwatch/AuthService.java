@@ -28,14 +28,34 @@ public class AuthService {
         return userDAO.getBlockRemainingSeconds(username);
     }
 
-    // Login method
+    private String deviceToken;
+    public String deviceToken() { return deviceToken; }
+
+    // The desktop client can only observe its own network interface.
     public User login(String username, String password) {
 
-        String sourceIP = "192.168.1.10";
+        String ip;
+        try {
+            ip = java.net.InetAddress.getLocalHost().getHostAddress().split("%")[0];
+        } catch (java.net.UnknownHostException e) {
+            ip = "unknown";
+        }
+        return login(username, password, ip, "Desktop · " + System.getProperty("os.name"));
+    }
+
+    public User login(String username, String password, String sourceIP, String device) {
+        deviceToken = null;
+        device = java.util.Objects.toString(device, "Browser");
+        device = device.substring(0, Math.min(250, device.length()));
         lastMessage = "";
 
         try {
 
+            Ops.install();
+            if (username == null || password == null || username.length()>50) {
+                lastMessage = "Invalid credentials.";
+                return null;
+            }
             // Remove expired temporary blocks
             userDAO.unblockExpiredAccount(username);
 
@@ -50,7 +70,15 @@ public class AuthService {
                         "USER_NOT_FOUND", sourceIP
                 );
 
-                lastMessage = "Username not found.";
+                lastMessage = "Invalid credentials.";
+                return null;
+            }
+
+            int id = user.getUserId();
+            if (Ops.exists("SELECT 1 FROM decoys WHERE user_id=?", id)) {
+                loginLogDAO.recordAttempt(id,username,"FAILED","DECOY_ACCESS",sourceIP);
+                incidentService.createIncident(id,"DECOY_ACCESS","Attempt on monitored account #" + id,sourceIP,"HIGH");
+                lastMessage = "Invalid credentials.";
                 return null;
             }
 
@@ -75,6 +103,15 @@ public class AuthService {
             );
 
             if (valid) {
+                if (Risk.review(user, sourceIP, device)) {
+                    loginLogDAO.recordAttempt(id,username,"FAILED","REVIEW_REQUIRED",sourceIP);
+                    lastMessage = "Sign-in held for administrator review. Try again after review.";
+                    return null;
+                }
+                deviceToken = java.util.UUID.randomUUID().toString();
+                Ops.execute("INSERT INTO device_sessions(token,user_id,device,ip) VALUES(?,?,?,?)",
+                        deviceToken,id,device,sourceIP);
+
 
                 loginLogDAO.recordAttempt(
                         user.getUserId(), username, "SUCCESS",
@@ -92,7 +129,7 @@ public class AuthService {
                         "WRONG_PASSWORD", sourceIP
                 );
 
-                lastMessage = "Incorrect password.";
+                lastMessage = "Invalid credentials.";
 
                 // Check brute-force activity
                 boolean suspicious =
@@ -127,7 +164,8 @@ public class AuthService {
 
         } catch (Exception e) {
 
-            lastMessage = "Login error: " + e.getMessage();
+            lastMessage = "Sign-in unavailable. Please try again.";
+            e.printStackTrace();
 
             System.out.println(lastMessage);
             return null;

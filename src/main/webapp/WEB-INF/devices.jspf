@@ -1,0 +1,6 @@
+<section class="ops" id="devices">
+    <h2>Active sessions</h2>
+    <div id="sessionList"></div>
+    <p id="deviceMessage" role="status"></p>
+</section>
+<script src="operations.js" defer></script>

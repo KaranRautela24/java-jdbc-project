@@ -1,0 +1,57 @@
+<section class="ops" id="operations" aria-label="Security operations">
+    <div id="traffic">
+        <div class="overview-grid">
+            <div class="card">
+                <h2>Login activity</h2>
+                <p class="subtitle">Last 7 days</p>
+                <div class="chart"><canvas id="trend" aria-label="Successful and failed logins by day"></canvas></div>
+            </div>
+            <div class="card">
+                <div class="toolbar"><h2>Recent incidents</h2><a href="#cases">View all</a></div>
+                <div id="recent"></div>
+            </div>
+        </div>
+        <div class="card">
+            <h2>Failed logins by hour</h2>
+            <p class="subtitle">Darker cells indicate more failures. Select a cell for details in database time.</p>
+            <div id="heat"></div><output id="cellInfo"></output>
+        </div>
+    </div>
+    <div id="risk" class="card panel" hidden>
+        <h3>Risk over the last 24 hours</h3>
+        <p>10 points per failure, 25 for three failures in one minute, 15 for multiple source IPs and 25 for a block. Decoy hits score 100.</p>
+        <div id="scores"></div>
+        <h3>Create a monitored decoy</h3>
+        <p>Sign-ins always fail and open a high-severity incident. Remove it from Accounts.</p>
+        <form id="decoy">
+            <input name="name" aria-label="Decoy username" placeholder="Decoy username" required pattern="[A-Za-z0-9_.\-]{3,50}">
+            <button>Create decoy</button>
+        </form>
+        <p role="status" id="decoyMessage"></p>
+    </div>
+    <div id="cases" class="card panel" hidden>
+        <label>Incident <select id="caseId"></select></label>
+        <div id="caseBody" hidden>
+            <p id="caseDetails"></p>
+            <h3>Incident timeline</h3>
+            <p class="subtitle">Account activity within 30 minutes of the event, plus the full investigation history.</p>
+            <div id="history"></div>
+            <p><button id="replay">Replay timeline</button></p>
+            <form id="investigate">
+                <select name="status" aria-label="Incident status">
+                    <option>OPEN</option><option>INVESTIGATING</option><option>RESOLVED</option>
+                </select>
+                <textarea name="note" required maxlength="2000" placeholder="Findings or resolution" aria-label="Investigation note"></textarea>
+                <button>Save update</button>
+            </form>
+            <p id="caseMessage" role="status"></p>
+        </div>
+    </div>
+    <div id="locations" class="card panel" hidden>
+        <img id="world" alt="Approximate login locations over the last 24 hours">
+        <p><a href="https://db-ip.com" rel="noreferrer">IP Geolocation by DB-IP</a> · Natural Earth</p>
+        <div id="sources"></div>
+    </div>
+</section>
+<script src="webjars/chart.js/4.4.9/dist/chart.umd.js" defer></script>
+<%@ include file="devices.jspf" %>

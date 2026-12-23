@@ -13,17 +13,17 @@ public class Main {
 
     // ---------------- DESIGN SYSTEM ----------------
 
-    private static final Color BACKGROUND = new Color(8, 8, 8);
-    private static final Color SURFACE = new Color(18, 18, 18);
-    private static final Color FIELD_COLOR = new Color(12, 12, 12);
+    private static final Color BACKGROUND = new Color(0xf5f7fa);
+    private static final Color SURFACE = new Color(0xffffff);
+    private static final Color FIELD_COLOR = new Color(0xffffff);
 
-    private static final Color ACCENT = new Color(34, 197, 94);
+    private static final Color ACCENT = new Color(0x087569);
 
-    private static final Color TEXT = new Color(245, 245, 245);
-    private static final Color MUTED = new Color(155, 155, 155);
-    private static final Color BORDER = new Color(48, 48, 48);
+    private static final Color TEXT = new Color(0x172739);
+    private static final Color MUTED = new Color(0x596b7e);
+    private static final Color BORDER = new Color(0xcbd5df);
 
-    private static final Color ERROR = new Color(248, 113, 113);
+    private static final Color ERROR = new Color(0xad3735);
 
     private static final Font FONT =
             new Font("Noto Sans", Font.PLAIN, 13);
@@ -36,8 +36,28 @@ public class Main {
     public static void main(String[] args) {
 
         SwingUtilities.invokeLater(() -> {
+            applyTheme();
             new Main().showLoginWindow();
         });
+    }
+
+    static void applyTheme() {
+        com.formdev.flatlaf.FlatLightLaf.setup();
+        UIManager.put("defaultFont", FONT);
+        UIManager.put("Panel.background", BACKGROUND);
+        UIManager.put("Label.foreground", TEXT);
+        UIManager.put("Button.arc", 12);
+        UIManager.put("Button.margin", new Insets(7, 15, 7, 15));
+        UIManager.put("Component.focusColor", ACCENT);
+        UIManager.put("TabbedPane.underlineColor", ACCENT);
+        UIManager.put("TabbedPane.selectedBackground", SURFACE);
+        UIManager.put("TabbedPane.tabHeight", 44);
+        UIManager.put("TableHeader.height", 40);
+        UIManager.put("TableHeader.foreground", MUTED);
+        UIManager.put("Table.rowHeight", 38);
+        UIManager.put("Table.selectionBackground", new Color(0xdef5ed));
+        UIManager.put("Table.selectionForeground", TEXT);
+        UIManager.put("Table.alternateRowColor", new Color(0xf7fafb));
     }
 
     // ---------------- COMMON UI METHODS ----------------
@@ -165,7 +185,7 @@ public class Main {
         if (primary) {
 
             button.setBackground(ACCENT);
-            button.setForeground(new Color(10, 25, 18));
+            button.setForeground(new Color(0xffffff));
 
             button.setBorder(
                     new LineBorder(ACCENT, 1, true)
@@ -215,7 +235,7 @@ public class Main {
 
         JLabel logo = new JLabel(new ShieldIcon(30));
 
-        JLabel title = new JLabel("CYBERWATCH");
+        JLabel title = new JLabel("CyberWatch");
         title.setFont(new Font("Noto Sans", Font.BOLD, 24));
         title.setForeground(TEXT);
 
@@ -272,13 +292,13 @@ public class Main {
 
         card.add(createBrandHeader());
 
-        JLabel heading = new JLabel("Welcome back");
+        JLabel heading = new JLabel("Sign in");
         heading.setFont(new Font("Noto Sans", Font.BOLD, 19));
         heading.setForeground(TEXT);
         heading.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel description = new JLabel(
-                "Sign in to access your security workspace."
+                "Access your security workspace."
         );
 
         description.setFont(FONT);
@@ -317,7 +337,7 @@ public class Main {
         card.add(Box.createVerticalStrut(25));
 
         JLabel footer = new JLabel(
-                "CYBERWATCH  /  MINI SOC SIMULATOR"
+                "CyberWatch"
         );
 
         footer.setFont(new Font("Noto Sans", Font.PLAIN, 10));
@@ -364,44 +384,9 @@ public class Main {
 
             if (user != null) {
 
-                showMessage(
-                        errorLabel,
-                        "Authentication successful.",
-                        true
-                );
-
                 passwordField.setText("");
-
-                JOptionPane.showMessageDialog(
-                        frame,
-                        "Welcome, " + user.getFullName(),
-                        "Login successful",
-                        JOptionPane.INFORMATION_MESSAGE
-                );
-
-                if (user.getRole().equals("ADMIN")) {
-
-                    JOptionPane.showMessageDialog(
-                            frame,
-                            "Admin login successful!"
-                    );
-
-                    // Run terminal menu separately so Swing
-                    // does not freeze while waiting for input.
-                    Thread adminThread = new Thread(() -> {
-                        new AdminMenu().showMenu();
-                    });
-
-                    adminThread.setDaemon(true);
-                    adminThread.start();
-
-                } else {
-
-                    JOptionPane.showMessageDialog(
-                            frame,
-                            "User login successful!"
-                    );
-                }
+                frame.dispose();
+                showSessionWindow(user);
 
             } else {
 
@@ -477,6 +462,55 @@ public class Main {
             showRegisterWindow();
         });
 
+        frame.setVisible(true);
+    }
+
+    private void showSessionWindow(User user) {
+        boolean admin = "ADMIN".equals(user.getRole());
+        JFrame frame = createFrame("CyberWatch", admin ? 1080 : 860, admin ? 730 : 440);
+        frame.setResizable(true);
+        String token = authService.deviceToken();
+        JPanel bar = new JPanel(new BorderLayout(20, 0));
+        bar.setBorder(new EmptyBorder(12, 22, 12, 22));
+        bar.setBackground(new Color(0x132538));
+        JLabel brand = new JLabel("CyberWatch", new ShieldIcon(28), SwingConstants.LEFT);
+        brand.setIconTextGap(10);
+        brand.setForeground(Color.WHITE);
+        brand.setFont(BOLD_FONT.deriveFont(19f));
+        bar.add(brand, BorderLayout.WEST);
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
+        actions.setOpaque(false);
+        JLabel identity = createLabel(user.getUsername());
+        identity.putClientProperty("html.disable", Boolean.TRUE);
+        identity.setForeground(Color.WHITE);
+        actions.add(identity);
+        bar.add(actions, BorderLayout.EAST);
+        if (admin) {
+            JButton accounts = createButton("Manage accounts", false);
+            accounts.addActionListener(event -> new AccountDialog(frame, user.getUserId(), token).setVisible(true));
+            actions.add(accounts);
+        }
+        JButton logout = createButton("Log out", false);
+        actions.add(logout);
+        OperationsPanel panel = new OperationsPanel(user, token, logout::doClick);
+        Runnable close = () -> {
+            panel.stop();
+            frame.dispose();
+            new Thread(() -> {
+                try { Ops.logout(token); }
+                catch (java.sql.SQLException ex) { ex.printStackTrace(); }
+            }).start();
+        };
+        logout.addActionListener(event -> {
+            close.run();
+            showLoginWindow();
+        });
+        for (WindowListener listener : frame.getWindowListeners()) frame.removeWindowListener(listener);
+        frame.addWindowListener(new WindowAdapter() {
+            @Override public void windowClosing(WindowEvent event) { close.run(); }
+        });
+        frame.add(bar, BorderLayout.NORTH);
+        frame.add(panel);
         frame.setVisible(true);
     }
 
@@ -630,7 +664,7 @@ public class Main {
                 RenderingHints.VALUE_ANTIALIAS_ON
         );
 
-        g.setColor(BACKGROUND);
+        g.setColor(new Color(0x132538));
         g.fillRoundRect(0, 0, 64, 64, 14, 14);
 
         new ShieldIcon(42).paintIcon(null, g, 11, 10);
@@ -699,7 +733,7 @@ public class Main {
 
             Polygon shield = new Polygon(px, py, px.length);
 
-            g.setColor(ACCENT);
+            g.setColor(component == null || component.getForeground().equals(Color.WHITE) ? new Color(0x5bd2bc) : ACCENT);
             g.setStroke(new BasicStroke(2.2f));
             g.drawPolygon(shield);
 

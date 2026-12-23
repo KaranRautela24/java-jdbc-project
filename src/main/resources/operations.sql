@@ -1,0 +1,25 @@
+CREATE TABLE IF NOT EXISTS device_sessions (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    token CHAR(36) NOT NULL UNIQUE,
+    user_id INT NOT NULL,
+    device VARCHAR(250) NOT NULL,
+    ip VARCHAR(45) NOT NULL,
+    started DATETIME DEFAULT CURRENT_TIMESTAMP,
+    seen DATETIME DEFAULT CURRENT_TIMESTAMP,
+    revoked BOOLEAN DEFAULT FALSE,
+    INDEX(user_id,seen),
+    FOREIGN KEY(user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS decoys (
+    user_id INT PRIMARY KEY,
+    FOREIGN KEY(user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS incident_notes (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    incident_id INT NOT NULL,
+    author INT NOT NULL,
+    state VARCHAR(20) NOT NULL,
+    note TEXT NOT NULL,
+    recorded DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(incident_id) REFERENCES security_incidents(incident_id)
+);

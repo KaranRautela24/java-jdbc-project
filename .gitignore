@@ -12,3 +12,4 @@ target/
 # Environment and secrets
 .env
 config.properties
+data/*.mmdb

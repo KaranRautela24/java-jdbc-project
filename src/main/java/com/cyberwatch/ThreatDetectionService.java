@@ -12,7 +12,7 @@ public class ThreatDetectionService {
         String query = "SELECT login_status FROM login_logs "
                 + "WHERE user_id = ? "
                 + "AND attempt_time >= NOW() - INTERVAL 10 MINUTE "
-                + "ORDER BY attempt_time DESC "
+                + "ORDER BY attempt_time DESC, log_id DESC "
                 + "LIMIT 5";
 
         try (Connection connection = DBConnection.getConnection();

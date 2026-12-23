@@ -1,0 +1,134 @@
+:root {
+    --ink:#172739;
+    --muted:#596b7e;
+    --line:#dce3ea;
+    --teal:#087569;
+    --navy:#132538;
+    --paper:#f5f7fa;
+    font:14px/1.5 "Inter","Segoe UI",system-ui,sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+}
+* {box-sizing:border-box}
+[hidden],p:empty {display:none!important}
+body,h1,h2,h3,p {margin:0}
+h1 {font-size:28px;letter-spacing:-.04em;line-height:1.25}
+h2,h3 {font-size:17px;font-weight:650;letter-spacing:-.02em}
+p {color:var(--muted);margin:8px 0 18px}
+a {color:var(--teal);font-weight:600;text-decoration:none}
+a:hover {text-decoration:underline}
+svg {width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
+:focus-visible {outline:3px solid #41a99f;outline-offset:2px}
+button,input,textarea,select,.primary {
+    background:white;color:var(--ink);font:inherit;border:1px solid #cbd5df;
+    border-radius:7px;max-width:100%;padding:8px 13px;
+}
+button,.primary,summary {cursor:pointer;font-weight:600}
+button:hover {background:#edf4f6}
+.primary {display:inline-flex;gap:8px;justify-content:center;align-items:center;background:var(--teal);color:white;border-color:var(--teal)}
+.primary:hover {background:#065f56;text-decoration:none}
+.card,.scroll {background:white;border:1px solid var(--line);border-radius:12px;min-width:0}
+.card {padding:22px}
+.brand {display:flex;align-items:center;gap:10px;letter-spacing:-.04em;font-weight:700;font-size:21px}
+.brand svg {width:29px;height:33px;stroke-width:2.6;color:var(--teal)}
+.toolbar,.ops form,nav {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.toolbar>:first-child {margin-right:auto}
+.auth {min-height:100dvh;display:grid;place-items:center;padding:20px}
+.login {width:min(100%,410px);padding:36px;box-shadow:0 10px 32px #162d4610}
+.login .brand {margin-bottom:36px}
+.login label {display:block;font-weight:600;margin-top:20px}
+.login input,.login button {width:100%;min-height:45px}
+.login input {margin-top:6px;font-weight:400}
+.login button {margin-top:24px}
+.error,summary,details button {color:#ad3735}
+.account-home {width:min(100%,1080px);min-width:0}
+.account-home header {margin-bottom:24px}
+aside {
+    position:fixed;inset:0 auto 0 0;width:226px;display:flex;flex-direction:column;
+    background:var(--navy);color:white;padding:28px 15px 20px;overflow:auto;
+}
+aside .brand {padding-left:10px}
+aside .brand svg {color:#5bd2bc}
+aside nav {display:grid;gap:5px;margin-bottom:28px}
+.group {margin:30px 12px 8px;color:#9db1c6;font-size:11px;font-weight:650;letter-spacing:.12em;text-transform:uppercase}
+aside a {display:flex;align-items:center;gap:13px;color:#c5d1df;padding:12px;border-radius:7px;font-weight:500}
+aside a:hover {background:#20394e;text-decoration:none}
+aside a[aria-current] {color:white;background:#23504f}
+aside a[aria-current] svg {color:#79e0ca}
+.identity {margin-top:auto;border-top:1px solid #35495a;padding:20px 8px 0;overflow-wrap:anywhere}
+.identity small {display:block;color:#b4c6d9;margin-top:3px}
+.identity button {background:transparent;color:#e7edf5;border-color:#4d6072;margin-top:16px;width:100%}
+.identity button:hover {background:#233e55}
+.dashboard main {margin-left:226px;padding:32px clamp(20px,3vw,52px) 52px;max-width:1750px}
+#feed {margin:20px 0;padding:11px 15px;border-radius:7px;font-size:13px;color:#17655e;background:#e2f3ef}
+#feed.warn {color:#824518;background:#fff1dd}
+.stats,.overview-grid {display:grid;gap:16px;margin-bottom:20px}
+.stats {grid-template-columns:repeat(4,minmax(0,1fr))}
+.stats .card {position:relative;padding:18px 20px}
+.stats svg {position:absolute;right:16px;bottom:18px;width:35px;height:35px;padding:8px;color:var(--teal);background:#e7f5f2;border-radius:9px}
+.stats .card:nth-child(2) svg,.stats .card:nth-child(4) svg {color:#b34c36;background:#fff0ea}
+.stats .card:nth-child(3) svg {color:#a05b13;background:#fef4de}
+.label,.subtitle {color:var(--muted);font-size:13px}
+.label {font-weight:550}
+.number {font-size:31px;font-weight:650;letter-spacing:-.04em;margin-top:8px;font-variant-numeric:tabular-nums}
+.overview-grid {grid-template-columns:minmax(0,1.65fr) minmax(310px,1fr)}
+.chart {position:relative;height:248px}
+#recent {margin-top:12px}
+#recent a {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:15px 0;border-top:1px solid #edf0f4;color:var(--ink)}
+#recent small {display:block;color:var(--muted);font-weight:400;margin-top:3px;overflow-wrap:anywhere}
+.badge {display:inline-block;font-size:12px;font-weight:600;border-radius:5px;padding:3px 8px;white-space:nowrap;background:#edf2f7;color:#42566c}
+.badge[data-kind="HIGH"],.badge[data-kind="FAILED"],.badge[data-kind="BLOCKED"] {color:#a33729;background:#fceae7}
+.badge[data-kind="MEDIUM"],.badge[data-kind="OPEN"] {color:#8a510e;background:#fff1d8}
+.badge[data-kind="SUCCESS"],.badge[data-kind="ACTIVE"],.badge[data-kind="RESOLVED"] {color:#076453;background:#def5ed}
+#heat {overflow:auto;margin:18px 0 8px;padding:4px}
+#heat div {display:grid;grid-template-columns:84px repeat(24,minmax(20px,1fr));gap:4px;align-items:center;margin:4px 0;color:var(--muted);font-size:12px}
+#heat span:not(:first-child) {text-align:center}
+#heat button {height:22px;padding:0;border:0;border-radius:4px}
+#heat button:hover {outline:2px solid var(--muted)}
+#risk h3:not(:first-child),#cases h3 {margin-top:24px}
+#world {width:100%;max-width:1000px;display:block;margin:auto;border-radius:7px}
+#history td:last-child {min-width:240px;white-space:pre-wrap}
+#caseDetails {overflow-wrap:anywhere}
+.ops textarea {flex:1;min-width:180px}
+#logs nav {margin:18px 0;gap:18px}
+#logs nav a[aria-current] {text-decoration:underline;text-underline-offset:6px}
+.dashboard :is(#accounts,#logs,#devices)>h2 {display:none}
+.records,.scroll {overflow:auto;padding:0;max-height:65vh}
+.account-home .scroll {margin-top:12px}
+table {border-collapse:separate;border-spacing:0;width:100%;text-align:left;font-size:13px}
+th,td {padding:14px 16px;vertical-align:middle;white-space:nowrap}
+th {position:sticky;top:0;z-index:1;color:#506278;background:#f8fafc;font-weight:600}
+td {border-top:1px solid #e9edf2}
+tbody tr:hover {background:#f7fbfb}
+td.detail,#sessionList td:nth-child(2) {white-space:pre-wrap;min-width:200px;max-width:350px;overflow-wrap:anywhere}
+#accounts input[type=number] {width:76px}
+#accounts details {margin-top:8px}
+#accounts details button {margin-top:12px}
+#accounts details p {white-space:normal}
+@media(max-width:1140px) {
+    .overview-grid {grid-template-columns:1fr}
+    .stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#sectionPicker {display:none}
+@media(max-width:840px) {
+    aside {position:static;width:auto;padding:15px 18px 0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px}
+    aside .brand {padding:0;font-size:18px}
+    aside:has(#sectionPicker) nav {display:none}
+    #sectionPicker {display:block;grid-column:1/-1;width:100%;color:white;background:#223b52;border-color:#455a70;margin-bottom:15px}
+    aside a {white-space:nowrap;gap:7px;padding:9px 11px}
+    .group,.identity div {display:none}
+    .identity {border:0;padding:0;margin:0}
+    .identity button {margin:0;padding:6px 12px}
+    .dashboard main {margin:0;padding:22px 16px}
+}
+@media(max-width:560px) {
+    .dashboard header h1 {width:100%;font-size:24px}
+    .stats {gap:10px}
+    .stats .card {padding:14px}
+    .stats svg {width:26px;height:26px;right:12px;padding:5px}
+    .number {font-size:26px}
+    .card:not(.records,.login) {padding:16px}
+    .login {padding:26px}
+    input,textarea,select {font-size:16px}
+    .chart {height:208px}
+}
