@@ -2,11 +2,36 @@
 package com.cyberwatch;
 
 import javax.swing.*;
+import javax.swing.border.*;
 import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.awt.event.*;
 
 public class Main {
 
-    private static AuthService authService = new AuthService();
+    private static final AuthService authService = new AuthService();
+
+    // ---------------- DESIGN SYSTEM ----------------
+
+    private static final Color BACKGROUND = new Color(8, 8, 8);
+    private static final Color SURFACE = new Color(18, 18, 18);
+    private static final Color FIELD_COLOR = new Color(12, 12, 12);
+
+    private static final Color ACCENT = new Color(34, 197, 94);
+
+    private static final Color TEXT = new Color(245, 245, 245);
+    private static final Color MUTED = new Color(155, 155, 155);
+    private static final Color BORDER = new Color(48, 48, 48);
+
+    private static final Color ERROR = new Color(248, 113, 113);
+
+    private static final Font FONT =
+            new Font("Noto Sans", Font.PLAIN, 13);
+
+    private static final Font BOLD_FONT =
+            new Font("Noto Sans", Font.BOLD, 13);
+
+    // ---------------- MAIN ----------------
 
     public static void main(String[] args) {
 
@@ -15,95 +40,343 @@ public class Main {
         });
     }
 
-    private void showLoginWindow() {
+    // ---------------- COMMON UI METHODS ----------------
 
-        JFrame frame = new JFrame("CyberWatch SOC");
-        frame.setSize(450, 480);
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    private JFrame createFrame(String title, int width, int height) {
+
+        JFrame frame = new JFrame(title);
+
+        frame.setSize(width, height);
+        frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         frame.setLocationRelativeTo(null);
         frame.setResizable(false);
+        frame.setIconImage(createAppIcon());
 
-        JPanel panel = new JPanel();
-        panel.setBackground(new Color(18, 25, 38));
-        panel.setLayout(null);
+        // Explicit application shutdown
+        frame.addWindowListener(new WindowAdapter() {
+
+            @Override
+            public void windowClosing(WindowEvent e) {
+                System.exit(0);
+            }
+        });
+
+        return frame;
+    }
+
+    private JPanel createBackground() {
+
+        JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBackground(BACKGROUND);
+
+        return panel;
+    }
+
+    private RoundedPanel createCard() {
+
+        RoundedPanel card = new RoundedPanel(SURFACE, 8);
+
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+
+        card.setBorder(
+                new EmptyBorder(30, 36, 30, 36)
+        );
+
+        return card;
+    }
+
+    private JLabel createLabel(String value) {
+
+        JLabel label = new JLabel(value);
+        label.setFont(BOLD_FONT);
+        label.setForeground(TEXT);
+        label.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        return label;
+    }
+
+    private JLabel createMessageLabel() {
+
+        JLabel label = new JLabel(" ");
+        label.setFont(FONT);
+        label.setForeground(MUTED);
+        label.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        return label;
+    }
+
+    private JTextField createTextField() {
+
+        JTextField field = new JTextField();
+
+        field.setFont(FONT);
+        field.setForeground(TEXT);
+        field.setBackground(FIELD_COLOR);
+        field.setCaretColor(ACCENT);
+
+        field.setBorder(
+                new CompoundBorder(
+                        new LineBorder(BORDER, 1, true),
+                        new EmptyBorder(9, 12, 9, 12)
+                )
+        );
+
+        field.setPreferredSize(new Dimension(330, 42));
+        field.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+        field.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        return field;
+    }
+
+    private JPasswordField createPasswordField() {
+
+        JPasswordField field = new JPasswordField();
+
+        field.setFont(FONT);
+        field.setForeground(TEXT);
+        field.setBackground(FIELD_COLOR);
+        field.setCaretColor(ACCENT);
+
+        field.setBorder(
+                new CompoundBorder(
+                        new LineBorder(BORDER, 1, true),
+                        new EmptyBorder(9, 12, 9, 12)
+                )
+        );
+
+        field.setPreferredSize(new Dimension(330, 42));
+        field.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+        field.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        return field;
+    }
+
+    private JButton createButton(String text, boolean primary) {
+
+        JButton button = new JButton(text);
+
+        button.setFont(BOLD_FONT);
+        button.setFocusPainted(false);
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        button.setPreferredSize(new Dimension(150, 42));
+        button.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+
+        if (primary) {
+
+            button.setBackground(ACCENT);
+            button.setForeground(new Color(10, 25, 18));
+
+            button.setBorder(
+                    new LineBorder(ACCENT, 1, true)
+            );
+
+        } else {
+
+            button.setBackground(SURFACE);
+            button.setForeground(TEXT);
+
+            button.setBorder(
+                    new LineBorder(BORDER, 1, true)
+            );
+        }
+
+        button.setOpaque(true);
+
+        return button;
+    }
+
+    private void addField(
+            JPanel panel,
+            String labelText,
+            JComponent field
+    ) {
+
+        panel.add(createLabel(labelText));
+        panel.add(Box.createVerticalStrut(7));
+        panel.add(field);
+        panel.add(Box.createVerticalStrut(19));
+    }
+
+    private JPanel createBrandHeader() {
+
+        JPanel header = new JPanel();
+
+        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+        header.setOpaque(false);
+        header.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JPanel brand = new JPanel(
+                new FlowLayout(FlowLayout.LEFT, 10, 0)
+        );
+
+        brand.setOpaque(false);
+        brand.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel logo = new JLabel(new ShieldIcon(30));
 
         JLabel title = new JLabel("CYBERWATCH");
-        title.setBounds(110, 35, 250, 40);
-        title.setForeground(Color.WHITE);
-        title.setFont(new Font("Arial", Font.BOLD, 27));
+        title.setFont(new Font("Noto Sans", Font.BOLD, 24));
+        title.setForeground(TEXT);
 
-        JLabel subtitle = new JLabel("SECURITY OPERATIONS CENTER");
-        subtitle.setBounds(105, 75, 250, 20);
-        subtitle.setForeground(new Color(120, 160, 190));
+        brand.add(logo);
+        brand.add(title);
 
-        JLabel usernameLabel = new JLabel("Username");
-        usernameLabel.setBounds(65, 120, 300, 25);
-        usernameLabel.setForeground(Color.WHITE);
+        JLabel subtitle = new JLabel(
+                "SECURITY OPERATIONS CENTER"
+        );
 
-        JTextField usernameField = new JTextField();
-        usernameField.setBounds(65, 150, 310, 38);
+        subtitle.setFont(new Font("Noto Sans", Font.PLAIN, 10));
+        subtitle.setForeground(MUTED);
+        subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel passwordLabel = new JLabel("Password");
-        passwordLabel.setBounds(65, 200, 300, 25);
-        passwordLabel.setForeground(Color.WHITE);
+        header.add(brand);
+        header.add(Box.createVerticalStrut(8));
+        header.add(subtitle);
+        header.add(Box.createVerticalStrut(27));
 
-        JPasswordField passwordField = new JPasswordField();
-        passwordField.setBounds(65, 230, 310, 38);
+        return header;
+    }
 
-        // Error and countdown message
-        JLabel errorLabel = new JLabel("");
-        errorLabel.setBounds(65, 275, 320, 25);
-        errorLabel.setForeground(Color.RED);
-        errorLabel.setFont(new Font("Arial", Font.PLAIN, 12));
+    private void showMessage(
+            JLabel label,
+            String message,
+            boolean success
+    ) {
 
-        JButton loginButton = new JButton("LOGIN");
-        loginButton.setBounds(65, 315, 145, 40);
-        loginButton.setBackground(new Color(30, 130, 200));
-        loginButton.setForeground(Color.WHITE);
-        loginButton.setFocusPainted(false);
+        label.setForeground(success ? ACCENT : ERROR);
+        label.setText(message);
+    }
 
-        JButton registerButton = new JButton("REGISTER");
-        registerButton.setBounds(230, 315, 145, 40);
-        registerButton.setBackground(new Color(45, 55, 70));
-        registerButton.setForeground(Color.WHITE);
-        registerButton.setFocusPainted(false);
+    // ---------------- LOGIN WINDOW ----------------
 
-        JLabel footer = new JLabel("CyberWatch | Mini SOC Simulator");
-        footer.setBounds(105, 390, 250, 25);
-        footer.setForeground(Color.GRAY);
+    private void showLoginWindow() {
 
-        // Timer reference so an old countdown can be stopped
+        JFrame frame = createFrame(
+                "CyberWatch | Secure Login", 500, 590
+        );
+
+        JPanel background = createBackground();
+        RoundedPanel card = createCard();
+
+        JTextField usernameField = createTextField();
+        JPasswordField passwordField = createPasswordField();
+
+        JLabel errorLabel = createMessageLabel();
+
+        JButton loginButton = createButton("Sign in", true);
+
+        JButton registerButton = createButton(
+                "Create account", false
+        );
+
+        card.add(createBrandHeader());
+
+        JLabel heading = new JLabel("Welcome back");
+        heading.setFont(new Font("Noto Sans", Font.BOLD, 19));
+        heading.setForeground(TEXT);
+        heading.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel description = new JLabel(
+                "Sign in to access your security workspace."
+        );
+
+        description.setFont(FONT);
+        description.setForeground(MUTED);
+        description.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        card.add(heading);
+        card.add(Box.createVerticalStrut(6));
+        card.add(description);
+        card.add(Box.createVerticalStrut(26));
+
+        addField(card, "Username", usernameField);
+        addField(card, "Password", passwordField);
+
+        errorLabel.setPreferredSize(new Dimension(330, 30));
+        errorLabel.setMaximumSize(
+                new Dimension(Integer.MAX_VALUE, 30)
+        );
+
+        card.add(errorLabel);
+        card.add(Box.createVerticalStrut(5));
+
+        JPanel buttons = new JPanel(
+                new GridLayout(1, 2, 10, 0)
+        );
+
+        buttons.setOpaque(false);
+        buttons.setMaximumSize(
+                new Dimension(Integer.MAX_VALUE, 44)
+        );
+
+        buttons.add(loginButton);
+        buttons.add(registerButton);
+
+        card.add(buttons);
+        card.add(Box.createVerticalStrut(25));
+
+        JLabel footer = new JLabel(
+                "CYBERWATCH  /  MINI SOC SIMULATOR"
+        );
+
+        footer.setFont(new Font("Noto Sans", Font.PLAIN, 10));
+        footer.setForeground(MUTED);
+        footer.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        card.add(footer);
+
+        background.add(card);
+        frame.setContentPane(background);
+
         final Timer[] countdownTimer = {null};
 
         loginButton.addActionListener(e -> {
 
             String username = usernameField.getText().trim();
-            String password = new String(passwordField.getPassword());
+
+            String password = new String(
+                    passwordField.getPassword()
+            );
 
             if (username.isEmpty() || password.isEmpty()) {
 
-                errorLabel.setForeground(Color.RED);
-                errorLabel.setText("Enter username and password.");
+                showMessage(
+                        errorLabel,
+                        "Enter your username and password.",
+                        false
+                );
+
                 return;
             }
 
-            // Stop previous countdown
             if (countdownTimer[0] != null) {
                 countdownTimer[0].stop();
             }
 
+            loginButton.setEnabled(false);
+            loginButton.setText("Signing in...");
+
             User user = authService.login(username, password);
+
+            loginButton.setEnabled(true);
+            loginButton.setText("Sign in");
 
             if (user != null) {
 
-                errorLabel.setForeground(Color.GREEN);
-                errorLabel.setText("Login successful!");
+                showMessage(
+                        errorLabel,
+                        "Authentication successful.",
+                        true
+                );
 
                 passwordField.setText("");
 
                 JOptionPane.showMessageDialog(
                         frame,
-                        "Welcome, " + user.getFullName()
+                        "Welcome, " + user.getFullName(),
+                        "Login successful",
+                        JOptionPane.INFORMATION_MESSAGE
                 );
 
                 if (user.getRole().equals("ADMIN")) {
@@ -113,7 +386,14 @@ public class Main {
                             "Admin login successful!"
                     );
 
-                    new AdminMenu().showMenu();
+                    // Run terminal menu separately so Swing
+                    // does not freeze while waiting for input.
+                    Thread adminThread = new Thread(() -> {
+                        new AdminMenu().showMenu();
+                    });
+
+                    adminThread.setDaemon(true);
+                    adminThread.start();
 
                 } else {
 
@@ -125,8 +405,11 @@ public class Main {
 
             } else {
 
-                errorLabel.setForeground(Color.RED);
-                errorLabel.setText(authService.getLastMessage());
+                showMessage(
+                        errorLabel,
+                        authService.getLastMessage(),
+                        false
+                );
 
                 passwordField.setText("");
 
@@ -144,9 +427,11 @@ public class Main {
                             long minutes = timeLeft[0] / 60;
                             long seconds = timeLeft[0] % 60;
 
+                            errorLabel.setForeground(ERROR);
+
                             errorLabel.setText(
                                     String.format(
-                                            "Blocked: %02dm %02ds remaining",
+                                            "Account blocked: %02d:%02d remaining",
                                             minutes, seconds
                                     )
                             );
@@ -157,9 +442,10 @@ public class Main {
 
                                 ((Timer) event.getSource()).stop();
 
-                                errorLabel.setForeground(Color.GREEN);
-                                errorLabel.setText(
-                                        "You can try logging in again."
+                                showMessage(
+                                        errorLabel,
+                                        "Block expired. You can try again.",
+                                        true
                                 );
                             }
                         });
@@ -170,8 +456,10 @@ public class Main {
 
                 } catch (Exception ex) {
 
-                    errorLabel.setText(
-                            "Unable to check account status."
+                    showMessage(
+                            errorLabel,
+                            "Unable to check account status.",
+                            false
                     );
 
                     System.out.println(ex.getMessage());
@@ -189,128 +477,286 @@ public class Main {
             showRegisterWindow();
         });
 
-        panel.add(title);
-        panel.add(subtitle);
-        panel.add(usernameLabel);
-        panel.add(usernameField);
-        panel.add(passwordLabel);
-        panel.add(passwordField);
-        panel.add(errorLabel);
-        panel.add(loginButton);
-        panel.add(registerButton);
-        panel.add(footer);
-
-        frame.add(panel);
         frame.setVisible(true);
     }
 
+    // ---------------- REGISTRATION WINDOW ----------------
+
     private void showRegisterWindow() {
 
-        JFrame frame = new JFrame("CyberWatch Registration");
-        frame.setSize(450, 520);
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setLocationRelativeTo(null);
-        frame.setResizable(false);
+        JFrame frame = createFrame(
+                "CyberWatch | Create Account", 500, 680
+        );
 
-        JPanel panel = new JPanel();
-        panel.setBackground(new Color(18, 25, 38));
-        panel.setLayout(null);
+        JPanel background = createBackground();
+        RoundedPanel card = createCard();
 
-        JLabel title = new JLabel("CREATE ACCOUNT");
-        title.setBounds(105, 30, 280, 40);
-        title.setForeground(Color.WHITE);
-        title.setFont(new Font("Arial", Font.BOLD, 24));
+        JTextField nameField = createTextField();
+        JTextField usernameField = createTextField();
+        JTextField emailField = createTextField();
+        JPasswordField passwordField = createPasswordField();
 
-        JLabel nameLabel = new JLabel("Full Name");
-        nameLabel.setBounds(65, 95, 300, 25);
-        nameLabel.setForeground(Color.WHITE);
+        JLabel registerMessage = createMessageLabel();
 
-        JTextField nameField = new JTextField();
-        nameField.setBounds(65, 120, 310, 35);
+        JButton registerButton = createButton(
+                "Create account", true
+        );
 
-        JLabel usernameLabel = new JLabel("Username");
-        usernameLabel.setBounds(65, 165, 300, 25);
-        usernameLabel.setForeground(Color.WHITE);
+        JButton backButton = createButton(
+                "Back to login", false
+        );
 
-        JTextField usernameField = new JTextField();
-        usernameField.setBounds(65, 190, 310, 35);
+        card.add(createBrandHeader());
 
-        JLabel emailLabel = new JLabel("Email");
-        emailLabel.setBounds(65, 235, 300, 25);
-        emailLabel.setForeground(Color.WHITE);
+        JLabel heading = new JLabel("Create your account");
+        heading.setFont(new Font("Noto Sans", Font.BOLD, 19));
+        heading.setForeground(TEXT);
+        heading.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JTextField emailField = new JTextField();
-        emailField.setBounds(65, 260, 310, 35);
+        JLabel description = new JLabel(
+                "Register to access CyberWatch."
+        );
 
-        JLabel passwordLabel = new JLabel("Password");
-        passwordLabel.setBounds(65, 305, 300, 25);
-        passwordLabel.setForeground(Color.WHITE);
+        description.setFont(FONT);
+        description.setForeground(MUTED);
+        description.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JPasswordField passwordField = new JPasswordField();
-        passwordField.setBounds(65, 330, 310, 35);
+        card.add(heading);
+        card.add(Box.createVerticalStrut(6));
+        card.add(description);
+        card.add(Box.createVerticalStrut(24));
 
-        JLabel registerMessage = new JLabel("");
-        registerMessage.setBounds(65, 370, 310, 20);
-        registerMessage.setForeground(Color.RED);
+        addField(card, "Full name", nameField);
+        addField(card, "Username", usernameField);
+        addField(card, "Email address", emailField);
+        addField(card, "Password", passwordField);
 
-        JButton registerButton = new JButton("CREATE ACCOUNT");
-        registerButton.setBounds(65, 400, 180, 40);
-        registerButton.setBackground(new Color(30, 130, 200));
-        registerButton.setForeground(Color.WHITE);
+        registerMessage.setPreferredSize(
+                new Dimension(330, 30)
+        );
 
-        JButton backButton = new JButton("BACK");
-        backButton.setBounds(255, 400, 120, 40);
-        backButton.setBackground(new Color(45, 55, 70));
-        backButton.setForeground(Color.WHITE);
+        registerMessage.setMaximumSize(
+                new Dimension(Integer.MAX_VALUE, 30)
+        );
+
+        card.add(registerMessage);
+        card.add(Box.createVerticalStrut(5));
+
+        JPanel buttons = new JPanel(
+                new GridLayout(1, 2, 10, 0)
+        );
+
+        buttons.setOpaque(false);
+        buttons.setMaximumSize(
+                new Dimension(Integer.MAX_VALUE, 44)
+        );
+
+        buttons.add(registerButton);
+        buttons.add(backButton);
+
+        card.add(buttons);
+
+        background.add(card);
+        frame.setContentPane(background);
 
         registerButton.addActionListener(e -> {
 
             String name = nameField.getText().trim();
             String username = usernameField.getText().trim();
             String email = emailField.getText().trim();
-            String password = new String(passwordField.getPassword());
+
+            String password = new String(
+                    passwordField.getPassword()
+            );
 
             if (name.isEmpty() || username.isEmpty()
                     || email.isEmpty() || password.isEmpty()) {
 
-                registerMessage.setForeground(Color.RED);
-                registerMessage.setText("Please fill all fields.");
+                showMessage(
+                        registerMessage,
+                        "Please complete all fields.",
+                        false
+                );
+
                 return;
             }
 
-            authService.register(name, username, email, password);
+            registerButton.setEnabled(false);
+            registerButton.setText("Creating account...");
+
+            authService.register(
+                    name, username, email, password
+            );
 
             String message = authService.getLastMessage();
 
-            if (message.equals("Registration successful!")) {
-                registerMessage.setForeground(Color.GREEN);
-            } else {
-                registerMessage.setForeground(Color.RED);
-            }
+            boolean success = message.equals(
+                    "Registration successful!"
+            );
 
-            registerMessage.setText(message);
+            showMessage(
+                    registerMessage,
+                    message,
+                    success
+            );
+
             passwordField.setText("");
+
+            registerButton.setEnabled(true);
+            registerButton.setText("Create account");
         });
 
         backButton.addActionListener(e -> {
+
             frame.dispose();
             showLoginWindow();
         });
 
-        panel.add(title);
-        panel.add(nameLabel);
-        panel.add(nameField);
-        panel.add(usernameLabel);
-        panel.add(usernameField);
-        panel.add(emailLabel);
-        panel.add(emailField);
-        panel.add(passwordLabel);
-        panel.add(passwordField);
-        panel.add(registerMessage);
-        panel.add(registerButton);
-        panel.add(backButton);
-
-        frame.add(panel);
         frame.setVisible(true);
+    }
+
+    // ---------------- APPLICATION ICON ----------------
+
+    private Image createAppIcon() {
+
+        BufferedImage image = new BufferedImage(
+                64, 64, BufferedImage.TYPE_INT_ARGB
+        );
+
+        Graphics2D g = image.createGraphics();
+
+        g.setRenderingHint(
+                RenderingHints.KEY_ANTIALIASING,
+                RenderingHints.VALUE_ANTIALIAS_ON
+        );
+
+        g.setColor(BACKGROUND);
+        g.fillRoundRect(0, 0, 64, 64, 14, 14);
+
+        new ShieldIcon(42).paintIcon(null, g, 11, 10);
+
+        g.dispose();
+
+        return image;
+    }
+
+    // ---------------- CUSTOM SHIELD ICON ----------------
+
+    private static class ShieldIcon implements Icon {
+
+        private final int size;
+
+        ShieldIcon(int size) {
+            this.size = size;
+        }
+
+        @Override
+        public int getIconWidth() {
+            return size;
+        }
+
+        @Override
+        public int getIconHeight() {
+            return size;
+        }
+
+        @Override
+        public void paintIcon(
+                Component component,
+                Graphics graphics,
+                int x,
+                int y
+        ) {
+
+            Graphics2D g = (Graphics2D) graphics.create();
+
+            g.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            int[] px = {
+                    x + size / 2,
+                    x + size - 3,
+                    x + size - 5,
+                    x + size - 9,
+                    x + size / 2,
+                    x + 9,
+                    x + 5,
+                    x + 3
+            };
+
+            int[] py = {
+                    y + 2,
+                    y + size / 5,
+                    y + size / 2,
+                    y + size * 3 / 4,
+                    y + size - 2,
+                    y + size * 3 / 4,
+                    y + size / 2,
+                    y + size / 5
+            };
+
+            Polygon shield = new Polygon(px, py, px.length);
+
+            g.setColor(ACCENT);
+            g.setStroke(new BasicStroke(2.2f));
+            g.drawPolygon(shield);
+
+            g.drawLine(
+                    x + size / 3,
+                    y + size / 2,
+                    x + size / 2 - 1,
+                    y + size * 2 / 3
+            );
+
+            g.drawLine(
+                    x + size / 2 - 1,
+                    y + size * 2 / 3,
+                    x + size * 3 / 4,
+                    y + size / 3
+            );
+
+            g.dispose();
+        }
+    }
+
+    // ---------------- ROUNDED PANEL ----------------
+
+    private static class RoundedPanel extends JPanel {
+
+        private final Color backgroundColor;
+        private final int radius;
+
+        RoundedPanel(Color backgroundColor, int radius) {
+
+            this.backgroundColor = backgroundColor;
+            this.radius = radius;
+
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
+
+            Graphics2D g = (Graphics2D) graphics.create();
+
+            g.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            g.setColor(backgroundColor);
+
+            g.fillRoundRect(
+                    0, 0,
+                    getWidth(), getHeight(),
+                    radius, radius
+            );
+
+            g.dispose();
+
+            super.paintComponent(graphics);
+        }
     }
 }
