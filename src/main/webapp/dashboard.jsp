@@ -32,7 +32,7 @@
         <a href="#traffic" data-panel="traffic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Overview</a>
         <a href="#risk" data-panel="risk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Account risk</a>
         <a href="#cases" data-panel="cases"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14 M15 16l6 6"/></svg>Investigations</a>
-        <a href="#locations" data-panel="locations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20 M2 12h20 M12 2q-9 10 0 20 9-10 0-20"/></svg>Threat map</a>
+        <a href="#locations" data-panel="locations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20 M2 12h20 M12 2q-9 10 0 20 9-10 0-20"/></svg>Source IPs</a>
         <span class="group">Administration</span>
         <a href="#accounts" data-panel="accounts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8 M2 21v-2q0-4 7-4t7 4v2 M16 5q6 3 0 6 M18 15q4 0 4 6"/></svg>Accounts</a>
         <a href="#logs" data-panel="logs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5z M9 8h6 M9 12h6 M9 16h4"/></svg>Security logs</a>
@@ -56,25 +56,25 @@
     <div class="card">
         <div class="label">Registered users</div>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8 M2 21v-2q0-4 7-4t7 4v2 M16 5q6 3 0 6 M18 15q4 0 4 6"/></svg>
-        <div class="number">${totalUsers}</div>
+        <div class="number" data-stat="totalUsers">${requestScope.stats.totalUsers()}</div>
     </div>
 
     <div class="card">
         <div class="label">Failed logins · 24h</div>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
-        <div class="number">${failedLogins}</div>
+        <div class="number" data-stat="failedLogins">${requestScope.stats.failedLogins()}</div>
     </div>
 
     <div class="card">
         <div class="label">Open incidents</div>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14 M15 16l6 6"/></svg>
-        <div class="number">${openIncidents}</div>
+        <div class="number" data-stat="openIncidents">${requestScope.stats.openIncidents()}</div>
     </div>
 
     <div class="card">
         <div class="label">Blocked accounts</div>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"/></svg>
-        <div class="number">${blockedAccounts}</div>
+        <div class="number" data-stat="blockedAccounts">${requestScope.stats.blockedAccounts()}</div>
     </div>
 
 </div>

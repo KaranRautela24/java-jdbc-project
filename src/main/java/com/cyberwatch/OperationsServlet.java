@@ -5,7 +5,6 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 import java.io.IOException;
 import java.sql.SQLException;
-import javax.imageio.ImageIO;
 
 @WebServlet("/operations")
 public class OperationsServlet extends HttpServlet {
@@ -20,7 +19,6 @@ public class OperationsServlet extends HttpServlet {
     }
 
     private void handle(HttpServletRequest req,HttpServletResponse res,boolean post) throws IOException {
-        res.setHeader("Cache-Control","no-store");
         req.setCharacterEncoding("UTF-8");
         HttpSession s = req.getSession(false);
         if (s==null || !(s.getAttribute("userId") instanceof Integer user)) {
@@ -54,11 +52,6 @@ public class OperationsServlet extends HttpServlet {
                 res.setContentType("application/pdf");
                 res.setHeader("Content-Disposition","attachment; filename=CyberWatch.pdf");
                 SecurityReport.write(Overview.load(),res.getOutputStream());
-                return;
-            }
-            if ("map".equals(action)) {
-                res.setContentType("image/png");
-                ImageIO.write(ThreatMap.render(Overview.recentSources()),"png",res.getOutputStream());
                 return;
             }
             Object result = switch (action) {

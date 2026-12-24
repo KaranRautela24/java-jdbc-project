@@ -9,7 +9,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
-import java.util.Map;
+import java.sql.SQLException;
 
 @WebServlet("/dashboard")
 public class AdminDashboardServlet extends HttpServlet {
@@ -25,7 +25,7 @@ public class AdminDashboardServlet extends HttpServlet {
 
         // Check whether the user is logged in
         if (session == null ||
-                session.getAttribute("userId") == null) {
+                !(session.getAttribute("userId") instanceof Integer admin)) {
 
             response.sendRedirect(
                     request.getContextPath() + "/login");
@@ -40,6 +40,16 @@ public class AdminDashboardServlet extends HttpServlet {
                     HttpServletResponse.SC_FORBIDDEN,
                     "You are not authorized to access this page.");
             return;
+        }
+
+        String result = request.getParameter("result");
+        if (result != null) {
+            request.setAttribute("accountMessage", switch (result) {
+                case "blocked" -> "Account blocked.";
+                case "deleted" -> "Account permanently deleted.";
+                case "invalid" -> "Check the username or duration and try again.";
+                default -> "Could not save the change. Check the duration and refresh the page.";
+            });
         }
 
         AdminDAO.SecurityLog log;
@@ -57,29 +67,15 @@ public class AdminDashboardServlet extends HttpServlet {
             return;
         }
 
-        response.setHeader("Cache-Control", "no-store");
         try {
-            request.setAttribute("accounts", AccountManager.list((int) session.getAttribute("userId")));
+            request.setAttribute("accounts", AccountManager.list(admin));
             request.setAttribute("logPage", adminDAO.getSecurityLogs(log, page));
-            Map<String, Integer> stats =
-                    adminDAO.getDashboardStats();
-
-            request.setAttribute("totalUsers",
-                    stats.get("totalUsers"));
-
-            request.setAttribute("failedLogins",
-                    stats.get("failedLogins"));
-
-            request.setAttribute("openIncidents",
-                    stats.get("openIncidents"));
-
-            request.setAttribute("blockedAccounts",
-                    stats.get("blockedAccounts"));
+            request.setAttribute("stats", adminDAO.getDashboardStats());
 
             request.getRequestDispatcher("/dashboard.jsp")
                     .forward(request, response);
 
-        } catch (Exception e) {
+        } catch (SQLException e) {
             throw new ServletException(
                     "Unable to load admin dashboard.", e);
         }
@@ -108,7 +104,7 @@ public class AdminDashboardServlet extends HttpServlet {
             return;
         } catch (IllegalArgumentException e) {
             result = "invalid";
-        } catch (java.sql.SQLException e) {
+        } catch (SQLException e) {
             log("Account change failed", e);
             result = "failed";
         }

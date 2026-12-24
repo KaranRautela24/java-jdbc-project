@@ -35,6 +35,7 @@ public class Main {
 
     public static void main(String[] args) {
 
+        Runtime.getRuntime().addShutdownHook(new Thread(DBConnection::shutdown));
         SwingUtilities.invokeLater(() -> {
             applyTheme();
             new Main().showLoginWindow();
@@ -377,79 +378,32 @@ public class Main {
             loginButton.setEnabled(false);
             loginButton.setText("Signing in...");
 
-            User user = authService.login(username, password);
-
-            loginButton.setEnabled(true);
-            loginButton.setText("Sign in");
-
-            if (user != null) {
-
+            registerButton.setEnabled(false);
+            usernameField.setEnabled(false);
+            passwordField.setEnabled(false);
+            runAsync(() -> {
+                User user = authService.login(username, password);
+                long remaining = user == null ? authService.getBlockRemainingSeconds(username) : 0;
+                return new LoginResult(user, remaining);
+            }, result -> {
+                loginButton.setEnabled(true);
+                loginButton.setText("Sign in");
+                registerButton.setEnabled(true);
+                usernameField.setEnabled(true);
+                passwordField.setEnabled(true);
                 passwordField.setText("");
-                frame.dispose();
-                showSessionWindow(user);
-
-            } else {
-
-                showMessage(
-                        errorLabel,
-                        authService.getLastMessage(),
-                        false
-                );
-
-                passwordField.setText("");
-
-                try {
-
-                    long remaining =
-                            authService.getBlockRemainingSeconds(username);
-
-                    if (remaining > 0) {
-
-                        final long[] timeLeft = {remaining};
-
-                        countdownTimer[0] = new Timer(1000, event -> {
-
-                            long minutes = timeLeft[0] / 60;
-                            long seconds = timeLeft[0] % 60;
-
-                            errorLabel.setForeground(ERROR);
-
-                            errorLabel.setText(
-                                    String.format(
-                                            "Account blocked: %02d:%02d remaining",
-                                            minutes, seconds
-                                    )
-                            );
-
-                            timeLeft[0]--;
-
-                            if (timeLeft[0] < 0) {
-
-                                ((Timer) event.getSource()).stop();
-
-                                showMessage(
-                                        errorLabel,
-                                        "Block expired. You can try again.",
-                                        true
-                                );
-                            }
-                        });
-
-                        countdownTimer[0].setInitialDelay(0);
-                        countdownTimer[0].start();
-                    }
-
-                } catch (Exception ex) {
-
-                    showMessage(
-                            errorLabel,
-                            "Unable to check account status.",
-                            false
-                    );
-
-                    System.out.println(ex.getMessage());
+                if (result == null) {
+                    showMessage(errorLabel, "Unable to check account status.", false);
+                } else if (result.user() != null) {
+                    frame.dispose();
+                    showSessionWindow(result.user());
+                } else if (result.remaining() > 0) {
+                    countdownTimer[0] = blockCountdown(errorLabel, result.remaining());
+                    countdownTimer[0].start();
+                } else {
+                    showMessage(errorLabel, authService.getLastMessage(), false);
                 }
-            }
+            });
         });
 
         registerButton.addActionListener(e -> {
@@ -463,6 +417,45 @@ public class Main {
         });
 
         frame.setVisible(true);
+    }
+
+    private record LoginResult(User user, long remaining) {}
+
+    static <T> void runAsync(java.util.concurrent.Callable<T> task, java.util.function.Consumer<T> complete) {
+        new SwingWorker<T, Void>() {
+            @Override protected T doInBackground() throws Exception {
+                return task.call();
+            }
+
+            @Override protected void done() {
+                T result = null;
+                try {
+                    result = get();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (java.util.concurrent.ExecutionException e) {
+                    System.getLogger(Main.class.getName()).log(System.Logger.Level.ERROR,
+                            "Account operation failed", e.getCause());
+                }
+                complete.accept(result);
+            }
+        }.execute();
+    }
+
+    private Timer blockCountdown(JLabel label, long seconds) {
+        long deadline = System.currentTimeMillis() + seconds * 1000;
+        Timer timer = new Timer(1000, event -> {
+            long left = (deadline - System.currentTimeMillis() + 999) / 1000;
+            if (left <= 0) {
+                ((Timer) event.getSource()).stop();
+                showMessage(label, "Block expired. You can try again.", true);
+            } else {
+                showMessage(label, String.format("Account blocked: %02d:%02d remaining",
+                        left / 60, left % 60), false);
+            }
+        });
+        timer.setInitialDelay(0);
+        return timer;
     }
 
     private void showSessionWindow(User user) {
@@ -618,26 +611,24 @@ public class Main {
             registerButton.setEnabled(false);
             registerButton.setText("Creating account...");
 
-            authService.register(
-                    name, username, email, password
-            );
-
-            String message = authService.getLastMessage();
-
-            boolean success = message.equals(
-                    "Registration successful!"
-            );
-
-            showMessage(
-                    registerMessage,
-                    message,
-                    success
-            );
-
-            passwordField.setText("");
-
-            registerButton.setEnabled(true);
-            registerButton.setText("Create account");
+            backButton.setEnabled(false);
+            for (JTextField field : new JTextField[]{nameField, usernameField, emailField, passwordField}) {
+                field.setEnabled(false);
+            }
+            runAsync(() -> {
+                authService.register(name, username, email, password);
+                return authService.getLastMessage();
+            }, message -> {
+                showMessage(registerMessage, message == null ? "Unable to register." : message,
+                        "Registration successful!".equals(message));
+                passwordField.setText("");
+                for (JTextField field : new JTextField[]{nameField, usernameField, emailField, passwordField}) {
+                    field.setEnabled(true);
+                }
+                backButton.setEnabled(true);
+                registerButton.setEnabled(true);
+                registerButton.setText("Create account");
+            });
         });
 
         backButton.addActionListener(e -> {

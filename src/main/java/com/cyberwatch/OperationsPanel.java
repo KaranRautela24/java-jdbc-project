@@ -128,7 +128,6 @@ final class OperationsPanel extends JPanel {
             var devices=Ops.devices(id,token);
             var data=admin?Overview.load():null;
             var logins=admin?AdminMenu.loginHistory():List.<List<String>>of();
-            var image=admin?ThreatMap.render(data.sources()):null;
             return (Runnable)()->{
                 tabs.removeAll();
                 if(admin) {
@@ -140,7 +139,6 @@ final class OperationsPanel extends JPanel {
                         int row=cases.getSelectedRow();
                         if(row>=0) investigate(data.incidents().get(cases.convertRowIndexToModel(row)));
                     })));
-                    tabs.addTab("Threat map",new JScrollPane(new JLabel(new ImageIcon(image))));
                     tabs.addTab("Login history",new JScrollPane(grid("ID,User ID,Username,Status,Reason,IP,Time",logins)));
                     tabs.addTab("Sources",new JScrollPane(grid("IP,Attempts,Failures",data.sources())));
                 }

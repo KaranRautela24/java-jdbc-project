@@ -159,13 +159,15 @@ function message(text,warn=false) {
 async function refresh() {
     try {
         overview=await api("overview");
+        for (const card of document.querySelectorAll("[data-stat]")) {
+            card.textContent = overview.stats[card.dataset.stat];
+        }
         newest=Number(overview.incidents[0]?.[0]||0);
         const open=overview.incidents.filter(i=>i[5]!=="RESOLVED");
         message(open.length+" unresolved · "+(open.length ? readable(open[0][3]) : "No open alerts")+" · "+overview.generated,open.length>0);
         recentIncidents(overview.incidents);
         table("scores",["ID","Account","Score / 100","Failures","IPs","Last minute","State"],overview.risks);
         table("sources",["IP address","Attempts","Failures"],overview.sources);
-        el("world").src="operations?action=map&t="+Date.now();
         const select=el("caseId"), old=select.value;
         select.replaceChildren(...overview.incidents.map(i=>new Option("#"+i.slice(0,6).join(" · "),i[0])));
         if(!select.options.length) select.add(new Option("No incidents",""));

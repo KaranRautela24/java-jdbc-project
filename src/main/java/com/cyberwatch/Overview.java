@@ -4,7 +4,8 @@ import java.sql.SQLException;
 import java.util.List;
 
 record Overview(List<List<String>> risks, List<List<String>> activity,
-                List<List<String>> incidents, List<List<String>> sources, String generated) {
+                List<List<String>> incidents, List<List<String>> sources, String generated,
+                AdminDAO.DashboardStats stats) {
     static Overview load() throws SQLException {
         new UserDAO().unblockExpiredAccount(null);
         return new Overview(Risk.scores(null), Ops.rows("""
@@ -17,7 +18,8 @@ record Overview(List<List<String>> risks, List<List<String>> activity,
                        i.incident_type, i.severity, i.status, i.source_ip, i.description
                 FROM security_incidents i LEFT JOIN users u ON i.user_id=u.user_id
                 ORDER BY i.incident_id DESC
-                """), recentSources(), Ops.rows("SELECT NOW()").getFirst().getFirst());
+                """), recentSources(), Ops.rows("SELECT NOW()").getFirst().getFirst(),
+                new AdminDAO().getDashboardStats());
     }
 
     static List<List<String>> recentSources() throws SQLException {

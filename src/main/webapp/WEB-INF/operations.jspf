@@ -1,3 +1,4 @@
+<%@ page pageEncoding="UTF-8" %>
 <section class="ops" id="operations" aria-label="Security operations">
     <div id="traffic">
         <div class="overview-grid">
@@ -48,8 +49,7 @@
         </div>
     </div>
     <div id="locations" class="card panel" hidden>
-        <img id="world" alt="Approximate login locations over the last 24 hours">
-        <p><a href="https://db-ip.com" rel="noreferrer">IP Geolocation by DB-IP</a> · Natural Earth</p>
+        <h2>Source IPs · Last 24 hours</h2>
         <div id="sources"></div>
     </div>
 </section>

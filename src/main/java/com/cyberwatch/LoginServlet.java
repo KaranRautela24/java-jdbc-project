@@ -18,7 +18,6 @@ public class LoginServlet extends HttpServlet {
                          HttpServletResponse response)
             throws ServletException, IOException {
 
-        response.setHeader("Cache-Control", "no-store");
         HttpSession session = request.getSession(false);
         if (session != null && "ADMIN".equals(session.getAttribute("role"))) {
             response.sendRedirect(request.getContextPath() + "/dashboard");
@@ -33,6 +32,14 @@ public class LoginServlet extends HttpServlet {
                           HttpServletResponse response)
             throws ServletException, IOException {
 
+        request.setCharacterEncoding("UTF-8");
+        HttpSession oldSession = request.getSession(false);
+        if (oldSession == null || !(oldSession.getAttribute("loginToken") instanceof String token)
+                || !token.equals(request.getParameter("loginToken"))) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Reload the sign-in page and try again.");
+            return;
+        }
+
         String username = request.getParameter("username");
         String password = request.getParameter("password");
 
@@ -43,12 +50,7 @@ public class LoginServlet extends HttpServlet {
         if (user != null) {
 
             // Create a fresh session after successful login
-            HttpSession oldSession = request.getSession(false);
-
-            if (oldSession != null) {
-                oldSession.invalidate();
-            }
-
+            oldSession.invalidate();
             HttpSession session = request.getSession(true);
 
             session.setAttribute("deviceToken", authService.deviceToken());

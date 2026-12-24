@@ -1,13 +1,8 @@
 <section id="accounts">
     <h2>Accounts</h2>
     <p class="subtitle">A new duration replaces the previous manual block. Automatic blocks remain in effect.</p>
-    <% String result = request.getParameter("result");
-       if (result != null) { %>
-        <p role="status"><%= java.util.Map.of(
-            "blocked", "Account blocked.",
-            "deleted", "Account permanently deleted.",
-            "invalid", "Check the username or duration and try again."
-        ).getOrDefault(result, "Could not save the change. Check the duration and refresh the page.") %></p>
+    <% if (request.getAttribute("accountMessage") != null) { %>
+        <p role="status">${requestScope.accountMessage}</p>
     <% } %>
     <div class="card records" tabindex="0">
         <table aria-label="Registered accounts">

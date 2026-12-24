@@ -86,7 +86,7 @@ aside a[aria-current] svg {color:#79e0ca}
 #heat button {height:22px;padding:0;border:0;border-radius:4px}
 #heat button:hover {outline:2px solid var(--muted)}
 #risk h3:not(:first-child),#cases h3 {margin-top:24px}
-#world {width:100%;max-width:1000px;display:block;margin:auto;border-radius:7px}
+
 #history td:last-child {min-width:240px;white-space:pre-wrap}
 #caseDetails {overflow-wrap:anywhere}
 .ops textarea {flex:1;min-width:180px}

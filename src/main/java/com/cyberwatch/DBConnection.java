@@ -4,14 +4,28 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
-import java.sql.DriverManager;
+import com.zaxxer.hikari.HikariDataSource;
 import java.sql.SQLException;
 import java.util.Properties;
 
 public class DBConnection {
     private static final String DEFAULT_URL = "jdbc:mysql://localhost:3306/cyberwatch_db";
 
+    private static HikariDataSource pool;
+    private static boolean closed;
+
     public static Connection getConnection() throws SQLException {
+        return dataSource().getConnection();
+    }
+
+    static synchronized void shutdown() {
+        closed = true;
+        if (pool != null) pool.close();
+    }
+
+    private static synchronized HikariDataSource dataSource() throws SQLException {
+        if (closed) throw new SQLException("Database pool is closed.");
+        if (pool != null) return pool;
         Properties settings = new Properties();
         Path file = Path.of(System.getenv().getOrDefault("CYBERWATCH_CONFIG",
                 System.getProperty("user.home") + "/CyberWatch/config.properties"));
@@ -29,11 +43,15 @@ public class DBConnection {
         if (user == null || password == null) {
             throw new SQLException("Configure CyberWatch database credentials as described in OPERATIONS.md.");
         }
-        try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-        } catch (ClassNotFoundException e) {
-            throw new SQLException("MySQL JDBC Driver not found!", e);
-        }
-        return DriverManager.getConnection(url, user, password);
+        HikariDataSource source = new HikariDataSource();
+        source.setJdbcUrl(url);
+        source.setUsername(user);
+        source.setPassword(password);
+        source.setMaximumPoolSize(10);
+        source.setMinimumIdle(1);
+        source.setConnectionTimeout(10000);
+        source.setInitializationFailTimeout(-1);
+        pool = source;
+        return pool;
     }
 }

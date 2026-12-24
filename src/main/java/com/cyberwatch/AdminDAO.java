@@ -7,8 +7,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.HashMap;
-import java.util.Map;
 
 public class AdminDAO {
 
@@ -54,49 +52,24 @@ public class AdminDAO {
         }
     }
 
-    public Map<String, Integer> getDashboardStats()
-            throws SQLException {
+    public record DashboardStats(long totalUsers, long failedLogins, long openIncidents,
+                                 long blockedAccounts) {}
 
-        Map<String, Integer> stats = new HashMap<>();
-
-        try (Connection connection = DBConnection.getConnection()) {
-
-            stats.put("totalUsers",
-                    getCount(connection,
-                            "SELECT COUNT(*) FROM users"));
-
-            stats.put("failedLogins",
-                    getCount(connection,
-                            "SELECT COUNT(*) FROM login_logs "
-                            + "WHERE login_status = 'FAILED' "
-                            + "AND attempt_time >= NOW() - INTERVAL 24 HOUR"));
-
-            stats.put("openIncidents",
-                    getCount(connection,
-                            "SELECT COUNT(*) FROM security_incidents "
-                            + "WHERE status IN ('OPEN', 'INVESTIGATING')"));
-
-            stats.put("blockedAccounts",
-                    getCount(connection,
-                            "SELECT COUNT(*) FROM users "
-                            + "WHERE account_status = 'BLOCKED'"));
-        }
-
-        return stats;
-    }
-
-    private int getCount(Connection connection, String query)
-            throws SQLException {
-
-        try (PreparedStatement statement =
-                     connection.prepareStatement(query);
+    public DashboardStats getDashboardStats() throws SQLException {
+        String sql = """
+                SELECT COUNT(*),
+                       (SELECT COUNT(*) FROM login_logs WHERE login_status = 'FAILED'
+                        AND attempt_time >= NOW() - INTERVAL 24 HOUR),
+                       (SELECT COUNT(*) FROM security_incidents WHERE status IN ('OPEN', 'INVESTIGATING')),
+                       COUNT(CASE WHEN account_status = 'BLOCKED' THEN 1 END)
+                FROM users
+                """;
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet result = statement.executeQuery()) {
-
-            if (result.next()) {
-                return result.getInt(1);
-            }
+            if (!result.next()) throw new SQLException("Missing dashboard totals");
+            return new DashboardStats(result.getLong(1), result.getLong(2),
+                    result.getLong(3), result.getLong(4));
         }
-
-        return 0;
     }
 }

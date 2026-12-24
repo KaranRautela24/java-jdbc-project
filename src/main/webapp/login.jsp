@@ -21,6 +21,10 @@
         <h1>Sign in</h1>
         <p class="subtitle">Access your security workspace.</p>
         <form action="${pageContext.request.contextPath}/login" method="post">
+            <% if (session.getAttribute("loginToken") == null) {
+                session.setAttribute("loginToken", java.util.UUID.randomUUID().toString());
+            } %>
+            <input type="hidden" name="loginToken" value="${sessionScope.loginToken}">
             <label>Username<input name="username" autocomplete="username" required autofocus></label>
             <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
             <p class="error" role="alert">${requestScope.error}</p>
