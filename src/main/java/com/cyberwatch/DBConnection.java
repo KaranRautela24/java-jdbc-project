@@ -44,6 +44,8 @@ public class DBConnection {
             throw new SQLException("Configure CyberWatch database credentials as described in OPERATIONS.md.");
         }
         HikariDataSource source = new HikariDataSource();
+        // Tomcat can initialize DriverManager before the web application's jars are visible.
+        source.setDriverClassName("com.mysql.cj.jdbc.Driver");
         source.setJdbcUrl(url);
         source.setUsername(user);
         source.setPassword(password);

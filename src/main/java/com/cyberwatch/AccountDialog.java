@@ -11,6 +11,9 @@ final class AccountDialog extends JDialog {
     private final String token;
     private final DefaultTableModel model = new DefaultTableModel(
             new String[]{"ID", "Username", "Name", "Email", "Role", "Status", "Blocked until"}, 0) {
+        @Override public Class<?> getColumnClass(int column) {
+            return column == 0 ? Integer.class : String.class;
+        }
         @Override public boolean isCellEditable(int row, int column) { return false; }
     };
     private final JTable table = new JTable(model);

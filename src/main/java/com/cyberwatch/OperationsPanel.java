@@ -17,6 +17,7 @@ final class OperationsPanel extends JPanel {
     private final Runnable end;
     private final Timer poll;
     private long latest;
+    private long refreshVersion;
     private boolean polling;
     private boolean closed;
     private long lastActivity=System.currentTimeMillis();
@@ -97,14 +98,19 @@ final class OperationsPanel extends JPanel {
         return button;
     }
 
-    private JTable grid(String headers,List<List<String>> data) {
+    static JTable grid(String headers,List<List<String>> data, int... numericColumns) {
         var model=new DefaultTableModel(headers.split(","),0) {
             @Override public boolean isCellEditable(int r,int c) { return false; }
         };
         data.forEach(row->model.addRow(row.toArray()));
         JTable table=new JTable(model);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        table.setAutoCreateRowSorter(true);
+        var sorter = new javax.swing.table.TableRowSorter<>(model);
+        for (int column : numericColumns) {
+            sorter.setComparator(column, java.util.Comparator.comparingLong(
+                    (String value) -> "—".equals(value) ? Long.MIN_VALUE : Long.parseLong(value)));
+        }
+        table.setRowSorter(sorter);
         table.setRowHeight(38);
         table.setDefaultRenderer(Object.class,new javax.swing.table.DefaultTableCellRenderer(){
             @Override protected void setValue(Object value) {
@@ -123,26 +129,28 @@ final class OperationsPanel extends JPanel {
     }
 
     private void refresh() {
-        int selected=tabs.getSelectedIndex();
+        long version=++refreshVersion;
         task(()->{
             var devices=Ops.devices(id,token);
             var data=admin?Overview.load():null;
             var logins=admin?AdminMenu.loginHistory():List.<List<String>>of();
             return (Runnable)()->{
+                if(version!=refreshVersion) return;
+                int selected=tabs.getSelectedIndex();
                 tabs.removeAll();
                 if(admin) {
-                    latest=data.incidents().isEmpty()?0:Long.parseLong(data.incidents().getFirst().getFirst());
+                    if(!data.incidents().isEmpty()) latest=Math.max(latest,Long.parseLong(data.incidents().getFirst().getFirst()));
                     tabs.addTab("Activity",new JScrollPane(new ActivityChart(data)));
-                    tabs.addTab("Risk / 24h",new JScrollPane(grid("ID,Account,Score / 100,Failures,IPs,Last minute,State",data.risks())));
-                    JTable cases=grid("ID,Created,Account,Type,Severity,Status,IP,Description",data.incidents());
+                    tabs.addTab("Risk / 24h",new JScrollPane(grid("ID,Account,Score / 100,Failures,IPs,Last minute,State",data.risks(),0,2,3,4,5)));
+                    JTable cases=grid("ID,Created,Account,Type,Severity,Status,IP,Description",data.incidents(),0);
                     tabs.addTab("Incidents",withButton(cases,button("Investigate selected incident",()->{
                         int row=cases.getSelectedRow();
                         if(row>=0) investigate(data.incidents().get(cases.convertRowIndexToModel(row)));
                     })));
-                    tabs.addTab("Login history",new JScrollPane(grid("ID,User ID,Username,Status,Reason,IP,Time",logins)));
-                    tabs.addTab("Sources",new JScrollPane(grid("IP,Attempts,Failures",data.sources())));
+                    tabs.addTab("Login history",new JScrollPane(grid("ID,User ID,Username,Status,Reason,IP,Time",logins,0,1)));
+                    tabs.addTab("Sources",new JScrollPane(grid("IP,Attempts,Failures",data.sources(),1,2)));
                 }
-                JTable sessions=grid("ID,Session,Device,Address,Started,Last seen",devices);
+                JTable sessions=grid("ID,Session,Device,Address,Started,Last seen",devices,0);
                 tabs.addTab("Devices",withButton(sessions,button("Sign out selected remote device",()->{
                     int row=sessions.getSelectedRow();
                     if(row<0 || !"Remote".equals(sessions.getValueAt(row,1))) return;

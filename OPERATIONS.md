@@ -2,7 +2,7 @@
 
 ## Run locally
 
-Use Java 21 and MySQL. Create `$HOME/CyberWatch/config.properties` outside the web application with your own database credentials. Git ignores this file.
+Use Java 25 or newer and MySQL. Maven also supports JDK 21–24 by targeting Java 21. Run the desktop app and Tomcat with a Java version at least as new as the build target. Create `$HOME/CyberWatch/config.properties` outside the web application with your own database credentials. Git ignores this file.
 
 ```properties
 db.url=jdbc:mysql://localhost:3306/cyberwatch_db
@@ -19,7 +19,7 @@ mvn package
 java -cp "target/classes:target/cyberwatch-1.0-SNAPSHOT/WEB-INF/lib/*" com.cyberwatch.Main
 ```
 
-For the web interface deploy `target/cyberwatch-1.0-SNAPSHOT.war` as `cyberwatch.war` on Tomcat 10.1 with Java 21 and open [the login page](http://localhost:8080/cyberwatch/login).
+For the web interface deploy `target/cyberwatch-1.0-SNAPSHOT.war` as `cyberwatch.war` on Tomcat 10.1 and open [the login page](http://localhost:8080/cyberwatch/login).
 
 ## Use the dashboard
 

@@ -12,7 +12,7 @@ test("Refresh replaces every dashboard count, including zero", async () => {
         document: {
             querySelector: () => ({value: ""}),
             querySelectorAll: selector => selector === "[data-stat]" ? cards : [],
-            getElementById: id => id === "operations" ? null : {replaceChildren(){}, options:[{}]}
+            getElementById: id => id === "operations" ? null : id === "investigate" ? {elements:{note:{value:""}}} : {replaceChildren(){}, options:[{}]}
         },
         window: {addEventListener() {}},
         setInterval() {},
@@ -28,4 +28,40 @@ test("Refresh replaces every dashboard count, including zero", async () => {
         refresh()
     `, context);
     assert.deepEqual(cards.map(card => Number(card.textContent)), [7, 0, 3, 1]);
+});
+
+test("A slow refresh cannot replace newer data or reset an incident draft", async () => {
+    const deviceMessage = {textContent:""};
+    const context = vm.createContext({
+        document: {
+            querySelector: () => ({value:""}),
+            querySelectorAll: () => [],
+            getElementById: id => ({
+                deviceMessage,
+                caseId: {value:"7", replaceChildren(){}, options:[{}]},
+                investigate: {elements:{note:{value:"In progress"}}}
+            })[id]
+        },
+        Option: function(){},
+        window: {addEventListener() {}},
+        setInterval() {}
+    });
+    vm.runInContext(read("operations.js"), context);
+    await vm.runInContext(`
+        let complete, renders=[], resets=0, errors=0;
+        const data={incidents:[["7","","","TEST","","OPEN"]],generated:"new"};
+        api=()=>new Promise(resolve=>complete=resolve);
+        message=msg=>{if(msg.startsWith("Could not")) errors++;};
+        recentIncidents=table=()=>{};
+        traffic=result=>renders.push(result.generated);
+        timeline=()=>resets++;
+        const pending=refresh();
+        api=async()=>data;
+        refresh().then(()=>{complete({...data,generated:"old"});return pending;})
+    `,context);
+    assert.equal(vm.runInContext("renders.join()",context),"new");
+    assert.equal(vm.runInContext("resets+errors",context),0);
+    assert.equal(deviceMessage.textContent,"Could not load sessions.");
+    await vm.runInContext("api=async()=>[]; devices()",context);
+    assert.equal(deviceMessage.textContent,"");
 });

@@ -63,9 +63,12 @@ function table(id,headers,rows) {
     el(id).replaceChildren(rows.length ? wrap : node("p","No records yet."));
     return body;
 }
+let deviceVersion=0;
 async function devices() {
+    const version=++deviceVersion;
     try {
         const rows=await api("devices");
+        if(version!==deviceVersion) return;
         for (const row of rows) {
             const id=row.shift();
             if(row[0]==="Remote") {
@@ -78,7 +81,10 @@ async function devices() {
             } else row.push("Current");
         }
         table("sessionList",["Session","Device","Address","Signed in","Last seen","Access"],rows);
-    } catch {el("deviceMessage").textContent="Could not load sessions.";}
+        el("deviceMessage").textContent="";
+    } catch {
+        if(version===deviceVersion) el("deviceMessage").textContent="Could not load sessions.";
+    }
 }
 devices();
 let chart, overview, replay, newest=0;
@@ -129,14 +135,16 @@ function traffic(data) {
             }
         }});
 }
+let timelineVersion=0, refreshVersion=0;
 async function timeline() {
+    const version=++timelineVersion;
     clearInterval(replay);
     const id=el("caseId").value;
     el("caseBody").hidden=true;
     if(!id) return;
     const row=overview.incidents.find(i=>i[0]===id);
     const events=await api("timeline",{id});
-    if(el("caseId").value!==id) return;
+    if(version!==timelineVersion || el("caseId").value!==id) return;
     el("caseBody").hidden=false;
     el("caseDetails").textContent=row.slice(4).join(" · ");
     el("investigate").elements.status.value=row[5];
@@ -157,8 +165,11 @@ function message(text,warn=false) {
     el("feed").classList.toggle("warn",warn);
 }
 async function refresh() {
+    const version=++refreshVersion;
     try {
-        overview=await api("overview");
+        const result=await api("overview");
+        if(version!==refreshVersion) return;
+        overview=result;
         for (const card of document.querySelectorAll("[data-stat]")) {
             card.textContent = overview.stats[card.dataset.stat];
         }
@@ -172,9 +183,9 @@ async function refresh() {
         select.replaceChildren(...overview.incidents.map(i=>new Option("#"+i.slice(0,6).join(" · "),i[0])));
         if(!select.options.length) select.add(new Option("No incidents",""));
         if(overview.incidents.some(i=>i[0]===old)) select.value=old;
-        await timeline();
         traffic(overview);
-    } catch {message("Could not refresh security data. Try Refresh.",true);}
+        if(old!==select.value || !el("investigate").elements.note.value) await timeline();
+    } catch {if(version===refreshVersion) message("Could not refresh security data. Try Refresh.",true);}
 }
 if(el("operations")) {
     const panels=document.querySelectorAll("[data-panel]");
